@@ -1,0 +1,36 @@
+<div class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label" for="title">Expense Title</label>
+        <input class="form-control" id="title" name="title" required maxlength="120" value="{{ form.title or '' }}" placeholder="e.g. Lunch">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="amount">Amount (₹)</label>
+        <input class="form-control" id="amount" name="amount" type="number" step="0.01" min="0.01" required value="{{ form.amount or '' }}" placeholder="0.00">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="category">Category</label>
+        <select class="form-select" id="category" name="category" required>
+            <option value="">Select category</option>
+            {% for category in categories %}
+                <option value="{{ category }}" {% if form.category == category %}selected{% endif %}>{{ category }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="date">Date</label>
+        <input class="form-control" id="date" name="date" type="date" required value="{{ form.date or '' }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="payment_method">Payment Method</label>
+        <select class="form-select" id="payment_method" name="payment_method" required>
+            <option value="">Select method</option>
+            {% for method in payment_methods %}
+                <option value="{{ method }}" {% if form.payment_method == method %}selected{% endif %}>{{ method }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="description">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Optional notes">{{ form.description or '' }}</textarea>
+    </div>
+</div>

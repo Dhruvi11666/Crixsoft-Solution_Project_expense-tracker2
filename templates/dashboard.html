@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Expense Tracker{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+    <p class="text-uppercase text-muted small mb-1">Welcome back</p>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="text-muted">A clear view of your spending, trends, and recent activity.</p>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <div class="icon-wrap teal"><i class="bi bi-cash-stack"></i></div>
+                <p class="label">Total Expenses</p>
+                <h3>{{ summary.total | inr }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <div class="icon-wrap navy"><i class="bi bi-calendar-month"></i></div>
+                <p class="label">This Month</p>
+                <h3>{{ summary.month_total | inr }}</h3>
+                <small class="text-muted">{{ summary.month_label }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <div class="icon-wrap amber"><i class="bi bi-receipt"></i></div>
+                <p class="label">Transactions</p>
+                <h3>{{ summary.count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <div class="icon-wrap rose"><i class="bi bi-graph-up-arrow"></i></div>
+                <p class="label">Highest Expense</p>
+                <h3>{{ (summary.highest.amount if summary.highest else 0) | inr }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <div class="icon-wrap slate"><i class="bi bi-calculator"></i></div>
+                <p class="label">Average Expense</p>
+                <h3>{{ summary.average | inr }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card chart-card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Category-wise Expense</h2>
+                {% if has_data %}
+                    <canvas id="categoryChart" height="260"></canvas>
+                {% else %}
+                    <p class="empty-hint mb-0">No expenses available. Charts will appear after you add transactions.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card chart-card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Monthly Expense ({{ chart_year }})</h2>
+                {% if has_data %}
+                    <canvas id="monthlyChart" height="260"></canvas>
+                {% else %}
+                    <p class="empty-hint mb-0">No expenses available. Monthly spending will show here.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3"><i class="bi bi-lightbulb me-2 text-warning"></i>Spending Insights</h2>
+                <ul class="insight-list">
+                    {% for insight in insights %}
+                        <li>{{ insight }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Recent Transactions</h2>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('expenses.list_expenses') }}">View all</a>
+                </div>
+                {% if recent %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <tbody>
+                            {% for item in recent %}
+                                <tr>
+                                    <td>
+                                        <span class="badge category-badge">{{ item.category }}</span>
+                                    </td>
+                                    <td>{{ item.title }}</td>
+                                    <td class="fw-semibold text-end">{{ item.amount | inr }}</td>
+                                    <td class="text-muted text-end">{{ item.date.strftime('%d %b %Y') }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p class="mb-1 fw-semibold">No expenses found.</p>
+                        <p class="text-muted">Start tracking your spending by adding your first expense.</p>
+                        <a class="btn btn-primary" href="{{ url_for('expenses.add_expense') }}">Add Expense</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if has_data %}
+<script>
+    window.chartData = {
+        categoryLabels: {{ category_labels | tojson }},
+        categoryValues: {{ category_values | tojson }},
+        monthLabels: {{ month_labels | tojson }},
+        monthValues: {{ month_values | tojson }}
+    };
+</script>
+{% endif %}
+{% endblock %}

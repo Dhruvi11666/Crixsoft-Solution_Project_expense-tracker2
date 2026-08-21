@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Reports | Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title mb-1">Reports</h1>
+        <p class="text-muted mb-0">Totals, category breakdown, monthly trends, and CSV export.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('expenses.export_csv') }}">
+        <i class="bi bi-download me-1"></i>Export CSV
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-xl-2">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <p class="label">Total</p>
+                <h4>{{ summary.total | inr }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <p class="label">This Month</p>
+                <h4>{{ summary.month_total | inr }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <p class="label">Transactions</p>
+                <h4>{{ summary.count }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-3">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <p class="label">Highest</p>
+                <h4>{{ (summary.highest.amount if summary.highest else 0) | inr }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-3">
+        <div class="summary-card card h-100">
+            <div class="card-body">
+                <p class="label">Average</p>
+                <h4>{{ summary.average | inr }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card chart-card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Category-wise Expenses</h2>
+                {% if has_data %}
+                    <canvas id="categoryChart" height="240"></canvas>
+                    <ul class="list-unstyled mt-3 mb-0">
+                        {% for name, total in category_rows %}
+                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                <span>{{ name }}</span>
+                                <span class="fw-semibold">{{ total | inr }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-hint mb-0">No expenses available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card chart-card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Monthly Expenses ({{ chart_year }})</h2>
+                {% if has_data %}
+                    <canvas id="monthlyChart" height="240"></canvas>
+                {% else %}
+                    <p class="empty-hint mb-0">No expenses available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Insights</h2>
+        <ul class="insight-list mb-0">
+            {% for insight in insights %}
+                <li>{{ insight }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if has_data %}
+<script>
+    window.chartData = {
+        categoryLabels: {{ category_labels | tojson }},
+        categoryValues: {{ category_values | tojson }},
+        monthLabels: {{ month_labels | tojson }},
+        monthValues: {{ month_values | tojson }}
+    };
+</script>
+{% endif %}
+{% endblock %}
